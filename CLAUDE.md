@@ -33,6 +33,12 @@ mantenerla neutral.
   también puede cargar reportes nuevos desde la pantalla *Buscar*: la app los
   lee en el navegador y los guarda ahí (IndexedDB, store `siga`), y esa copia
   manda mientras sea igual o más nueva que la que trae la app.
+- **Comparativo desde el chat:** si el usuario adjunta cotizaciones (PDF, Excel,
+  foto) o su Cuadro de Validación, saca los datos a un JSON con la forma de
+  `herramientas/comparativo_ejemplo.json` y corre
+  `node herramientas/comparativo_auto.js datos.json salida.xlsx` (usa el mismo
+  generador de `docs/index.html`; ganador por defecto = menor total). Mándale el
+  .xlsx y dile qué dato no estaba en las cotizaciones.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura
