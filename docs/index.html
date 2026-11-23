@@ -683,6 +683,10 @@ kbd{background:#fff;border:1px solid var(--borde);border-bottom-width:2px;border
   <form id="form-cc" novalidate>
     <div class="card">
       <h2>1. Datos generales</h2>
+      <p class="hint" style="margin:-8px 0 10px">¿Ya tienes el comparativo en Excel? Súbelo y el formulario se llena solo, listo para pasar a la Nota.</p>
+      <button type="button" class="btn btn-sec" id="cc-subir-excel" style="margin-bottom:12px">📊 Subir Excel del comparativo</button>
+      <input type="file" id="cc-subir-excel-file" accept=".xlsx" style="display:none">
+      <div id="msg-cc-subir" style="margin-bottom:10px"></div>
       <div class="field"><label>Modelo del cuadro <span class="hint">— cambia el pie del documento</span></label>
         <select id="cc-modelo">
           <option value="1">Modelo 1 — con puntos 1)2)3) y firma del especialista</option>
@@ -892,6 +896,7 @@ kbd{background:#fff;border:1px solid var(--borde);border-bottom-width:2px;border
       <h2>2. Cuadro de crédito presupuestario</h2>
       <p class="hint" style="margin:-8px 0 12px">Una fila por ítem. La <b>descripción</b> y el <b>monto</b> salen del cuadro comparativo; completa CCMN, CCP SIAF, Meta, Específica y F.F.</p>
       <button type="button" class="btn btn-nota" id="n-jalar-cc" style="margin-bottom:12px">⬇ Jalar datos del Cuadro Comparativo</button>
+      <button type="button" class="btn btn-sec" id="n-subir-cc" style="margin-bottom:12px">📊 Subir Excel del comparativo</button>
       <div id="nota-filas"></div>
       <button type="button" class="btn btn-sec" id="n-agregar-fila">＋ Agregar fila</button>
     </div>
@@ -4617,9 +4622,115 @@ function leerComparativoXlsx(ws){
   // ganador: el que la metodología señala, ej "...COTIZACIÓN(02)..."
   let gan=0; const met=celTxt(ws,20,21+3*(nb-4)); const m=met.match(/COTIZACI[ÓO]N\s*\((\d+)\)/i);
   if(m){ const num=parseInt(m[1],10); if(num>=1 && num<=post.length) gan=num-1; }
+  // FUENTE 2: solo si algún ítem trae precio histórico
+  const cF2=18+3*(nb-4);
+  its.forEach((it,k)=>{ it.precioHist=String(celTxt(ws,20+k,cF2)||''); it.marcaHist=celTxt(ws,20+k,cF2+2); });
+  const historico = its.some(it=>it.precioHist!=='') ? {
+    entidad:celTxt(ws,13,cF2+1), proceso:celTxt(ws,15,cF2+1),
+    fecha:celFecha(ws,16,cF2+1), adjudicatario:celTxt(ws,18,cF2+1) } : null;
+  // Pie: Modelo 2 es el texto automático "EL CUMPLIMIENTO…"; Modelo 1, los puntos 1)2)3)
+  const pie=celTxt(ws,F(37),1);
+  const modelo=/^EL CUMPLIMIENTO/i.test(pie)?'2':'1';
+  const puntos={}; let cur='';
+  if(modelo==='1') String(pie).split(/\r?\n/).forEach(l=>{ const t=l.trim(); if(!t) return;
+    const m=t.match(/^([123])\)/); if(m){ cur=m[1]; puntos[cur]=t; } else if(cur) puntos[cur]+='\n'+t; });
+  // Firma (Modelo 1): "_____ / NOMBRE / cargo" en una sola celda
+  let especialista='', cargo='';
+  const firma=String(celTxt(ws,F(31),2)||'');
+  if(/_{5,}/.test(firma)){
+    // la línea del nombre puede venir vacía: se lee por posición, no se filtra
+    const ls=firma.split(/\r?\n/).map(s=>s.trim());
+    const tras=ls.slice(ls.findIndex(s=>/_{5,}/.test(s))+1);
+    if(tras.length>=2){ especialista=tras[0]; cargo=tras[1]; } else cargo=tras[0]||'';
+  }
   return {documento:doc, area:area, tipo_proceso:tipoProc, denominacion:den,
-          objeto:esServ?'servicio':'bien', veces:String(veces||''), postores:post, items:its, ganador:gan};
+          objeto:esServ?'servicio':'bien', veces:String(veces||''), postores:post, items:its, ganador:gan,
+          historico, modelo, puntos, especialista, cargo, fecha:celFecha(ws,F(39),5)};
 }
+// Llena el formulario del Comparativo con lo leído del Excel (no cambia de pantalla)
+function llenarCCDesdeHoja(ws){
+  const d=leerComparativoXlsx(ws);
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v||''; };
+  // si hay un trabajo guardado abierto y el Excel es de otro expediente, se
+  // desenlaza para no pisar ese trabajo con los datos nuevos
+  const denPrev=sinPrefijoObjeto(document.getElementById('cc-denom').value).toUpperCase().trim();
+  if(trabajoActivo && denPrev && denPrev!==String(d.denominacion||'').toUpperCase().trim()) setTrabajoActivo(null);
+  set('cc-doc',d.documento); set('cc-area',d.area); set('cc-denom',d.denominacion);
+  set('cc-veces',d.veces);
+  const selT=document.getElementById('cc-tipo');
+  if(selT && d.tipo_proceso && [...selT.options].some(o=>o.value===d.tipo_proceso)) selT.value=d.tipo_proceso;
+  const selO=document.getElementById('cc-objeto'); if(selO) selO.value=d.objeto;
+  ccPostores=d.postores.map(p=>Object.assign(nuevoPostorCC(),{
+    nombre:p.nombre, ruc:p.ruc, contacto:p.contacto, telefono:p.telefono, email:p.email,
+    garantia:p.garantia, plazo_entrega:p.plazo_entrega, fecha_solicitud:p.fecha_solicitud,
+    fecha_recepcion:p.fecha_recepcion, se_dedica:p.se_dedica, verifica:p.verifica,
+    cumple_rtm:p.cumple_rtm, se_tomo:p.se_tomo }));
+  ccItems=d.items.map(it=>({descripcion:it.descripcion, medida:it.medida, cantidad:it.cantidad,
+                            precios:it.precios.slice(), marcas:it.marcas.slice(),
+                            precioHist:it.precioHist||'', marcaHist:it.marcaHist||''}));
+  ccGanador=Math.min(d.ganador, ccPostores.length-1);
+  // Fuente 2
+  const ch=document.getElementById('cc-hist');
+  if(ch){ ch.checked=!!d.historico; }
+  if(d.historico){ const h=d.historico;
+    if(h.entidad) set('cc-hist-entidad',h.entidad);
+    set('cc-hist-proceso',h.proceso); set('cc-hist-fecha',h.fecha); set('cc-hist-adj',h.adjudicatario); }
+  if(typeof aplicarHistCC==='function') aplicarHistCC();
+  // Modelo, puntos del pie, firma y fecha
+  set('cc-modelo',d.modelo); aplicarModeloCC();
+  if(d.modelo==='1'){
+    set('cc-p2',d.puntos['2']||''); set('cc-p3',d.puntos['3']||'');
+    if(d.especialista) set('cc-esp',d.especialista);
+    if(d.cargo) set('cc-cargo',d.cargo);
+  }
+  if(d.fecha) set('cc-fecha',d.fecha);
+  if(typeof aplicarObjetoCC==='function') aplicarObjetoCC();
+  renderCCItems(); renderCC();
+  // punto 1): si es el texto automático sigue autocompletándose; si lo editaron, se respeta
+  const p1=(d.puntos||{})['1']||'';
+  if(p1 && p1!==ccTextoPunto1()){ set('cc-p1',p1); ccP1Auto=false; } else { ccP1Auto=true; syncPunto1(); }
+  scheduleSave();
+  return {items:d.items.length, postores:d.postores.length, ganador:(ccPostores[ccGanador]||{}).nombre||'—'};
+}
+async function leerHojaComparativo(file){
+  const wb=new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+  const ws=wb.worksheets[0];
+  if(!(/ITEM/i.test(celTxt(ws,11,1)) || /CUADRO COMPARATIVO/i.test(celTxt(ws,1,1))))
+    throw new Error('Ese Excel no parece un Cuadro Comparativo.');
+  return ws;
+}
+function ccTieneDatos(){
+  return (ccPostores||[]).some(p=>(p.nombre||'').trim())
+      || (ccItems||[]).some(it=>((it.descripcion||'')+(it.cantidad||'')).trim() || (it.precios||[]).some(x=>String(x||'').trim()));
+}
+// Botón "Subir Excel del comparativo": en la pantalla Comparativo solo llena el
+// formulario; en la Nota, además jala la descripción y el monto del ganador.
+let ccSubirDesde='cc';
+['cc','nota'].forEach(donde=>{
+  const b=document.getElementById(donde==='cc'?'cc-subir-excel':'n-subir-cc');
+  if(b) b.addEventListener('click',()=>{ ccSubirDesde=donde; document.getElementById('cc-subir-excel-file').click(); });
+});
+document.getElementById('cc-subir-excel-file').addEventListener('change', async (e)=>{
+  const f=e.target.files && e.target.files[0]; e.target.value='';
+  if(!f) return;
+  const enNota=(ccSubirDesde==='nota');
+  const msg=document.getElementById(enNota?'msg-nota':'msg-cc-subir');
+  if(ccTieneDatos() && !confirm('El Cuadro Comparativo ya tiene datos.\n¿Reemplazarlos con los del Excel que vas a subir?')) return;
+  msg.className=''; msg.textContent='Leyendo el Excel…';
+  try{
+    const r=llenarCCDesdeHoja(await leerHojaComparativo(f));
+    const base='✓ Comparativo cargado: '+r.items+' ítem(s), '+r.postores+' postor(es). Ganador: '+r.ganador.replace(/\.?$/,'.');
+    if(enNota){
+      const n=jalarNotaDesdeCC();
+      if(!document.getElementById('n-fecha').value) document.getElementById('n-fecha').value=hoyLocal();
+      scheduleSave();
+      msg.className='msg-ok'; msg.textContent=base+' Ya están la descripción y el monto de '+n+' ítem(s); completa CCMN, CCP SIAF, Meta y Específica.';
+    } else {
+      msg.className='msg-ok'; msg.textContent=base+' Revisa y pasa a la Nota con «Siguiente: Nota →».';
+      aviso(msg.textContent);
+    }
+  }catch(err){ msg.className='msg-error'; msg.textContent='⚠ '+(err.message||'No se pudo leer el archivo.'); console.error(err); }
+});
 async function importarCuadroExcel(file){
   const buf=await file.arrayBuffer();
   const wb=new ExcelJS.Workbook(); await wb.xlsx.load(buf);
@@ -4652,25 +4763,9 @@ async function importarCuadroExcel(file){
     return 'Cuadro de Validación importado: '+d.items.length+' bien(es)/servicio(s) y '+d.postores.length+' postor(es).';
   }
   if(esCC){
-    const d=leerComparativoXlsx(ws);
-    const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v||''; };
-    set('cc-doc',d.documento); set('cc-area',d.area); set('cc-denom',d.denominacion);
-    set('cc-veces',d.veces);
-    const selT=document.getElementById('cc-tipo');
-    if(selT && d.tipo_proceso && [...selT.options].some(o=>o.value===d.tipo_proceso)) selT.value=d.tipo_proceso;
-    const selO=document.getElementById('cc-objeto'); if(selO) selO.value=d.objeto;
-    ccPostores=d.postores.map(p=>Object.assign(nuevoPostorCC(),{
-      nombre:p.nombre, ruc:p.ruc, contacto:p.contacto, telefono:p.telefono, email:p.email,
-      garantia:p.garantia, plazo_entrega:p.plazo_entrega, fecha_solicitud:p.fecha_solicitud,
-      fecha_recepcion:p.fecha_recepcion, se_dedica:p.se_dedica, verifica:p.verifica,
-      cumple_rtm:p.cumple_rtm, se_tomo:p.se_tomo }));
-    ccItems=d.items.map(it=>({descripcion:it.descripcion, medida:it.medida, cantidad:it.cantidad,
-                              precios:it.precios.slice(), marcas:it.marcas.slice()}));
-    ccGanador=Math.min(d.ganador, ccPostores.length-1);
-    if(typeof aplicarObjetoCC==='function') aplicarObjetoCC();
-    renderCCItems(); renderCC(); syncPunto1(); scheduleSave();
+    const r=llenarCCDesdeHoja(ws);
     irA('cc');
-    return 'Cuadro Comparativo importado: '+d.items.length+' ítem(s) y '+d.postores.length+' postor(es). Ganador: '+(ccPostores[ccGanador]||{}).nombre+'.';
+    return 'Cuadro Comparativo importado: '+r.items+' ítem(s) y '+r.postores+' postor(es). Ganador: '+r.ganador.replace(/\.?$/,'.');
   }
   throw new Error('Ese Excel no parece un Cuadro de Validación ni un Cuadro Comparativo generado por la app.');
 }
