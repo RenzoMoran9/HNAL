@@ -1,0 +1,14 @@
+{
+  "documento": "validacion",
+  "tipo": "bien",
+  "adquisicion": "HOJA DESCARTABLE Nº 4 PARA VIDEO LARINGOSCOPIO SOLICITADO POR EL DEPARTAMENTO DE ANESTESIOLOGÍA Y CENTROS QUIRÚRGICOS PARA EL HNAL",
+  "postores": [
+    {"nombre": "A&F MEDIC S.A.C."},
+    {"nombre": "INVERSIONES MEDICARE LOGISTIC S.A.C."},
+    {"nombre": "Q-MEDICAL S.A.C."}
+  ],
+  "items": [
+    {"codigo_siga": "493700142986", "denominacion": "HOJA DESCARTABLE Nº 4 PARA VIDEO LARINGOSCOPIO",
+     "unidad": "UNIDAD", "cantidad": "261", "marcas": ["MEDCAPTAIN", "MEDCAPTAIN", "MEDCAPTAIN"]}
+  ]
+}

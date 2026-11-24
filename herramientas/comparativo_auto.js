@@ -2,6 +2,8 @@
 // Genera el Cuadro Comparativo (.xlsx) sin abrir la app, a partir de un JSON.
 // Usa EL MISMO generador que la app (docs/index.html), así que el Excel sale
 // idéntico al que descargarías desde la pantalla Comparativo.
+// Si el JSON trae "documento": "validacion", genera el Cuadro de Validación
+// (forma: herramientas/validacion_ejemplo.json).
 //
 //   node herramientas/comparativo_auto.js datos.json [salida.xlsx]
 //
@@ -20,6 +22,7 @@ if (!entrada) {
   process.exit(1);
 }
 const datos = JSON.parse(fs.readFileSync(entrada, 'utf8'));
+const esVal = datos.documento === 'validacion';
 const html = path.resolve(__dirname, '..', 'docs', 'index.html');
 
 const num = v => { const n = Number(String(v == null ? '' : v).replace(/[^\d.,-]/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
@@ -37,8 +40,8 @@ function menorTotal(d) {
   });
   return mejor < 0 ? 0 : mejor;
 }
-if (datos.ganador == null || datos.ganador === 'menor') datos.ganador = menorTotal(datos);
-if (!datos.fecha) {
+if (!esVal && (datos.ganador == null || datos.ganador === 'menor')) datos.ganador = menorTotal(datos);
+if (!esVal && !datos.fecha) {
   const h = new Date();
   datos.fecha = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
 }
@@ -50,17 +53,17 @@ if (!datos.fecha) {
     await page.goto('file://' + html);
     await page.waitForFunction(() => typeof generarCuadroComparativo === 'function');
     const b64 = await page.evaluate(async d => {
-      const buf = await generarCuadroComparativo(d);
+      const buf = d.documento === 'validacion' ? await generarValidacion(d) : await generarCuadroComparativo(d);
       let s = ''; const u = new Uint8Array(buf);
       for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
       return btoa(s);
     }, datos);
-    const abrev = String(datos.denominacion || 'CUADRO').toUpperCase()
+    const abrev = String((esVal ? datos.adquisicion : datos.denominacion) || 'CUADRO').toUpperCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
-    const salida = salidaArg || ('CUADRO_COMPARATIVO_' + abrev + '.xlsx');
+    const salida = salidaArg || ((esVal ? 'CUADRO_VALIDACION_' : 'CUADRO_COMPARATIVO_') + abrev + '.xlsx');
     fs.writeFileSync(salida, Buffer.from(b64, 'base64'));
     const g = datos.postores[datos.ganador] || {};
-    console.log('OK ' + salida + ' · ganador: ' + (g.nombre || '—'));
+    console.log('OK ' + salida + (esVal ? '' : ' · ganador: ' + (g.nombre || '—')));
   } finally {
     await browser.close();
   }

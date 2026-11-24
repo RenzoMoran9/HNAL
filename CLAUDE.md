@@ -38,7 +38,9 @@ mantenerla neutral.
   `herramientas/comparativo_ejemplo.json` y corre
   `node herramientas/comparativo_auto.js datos.json salida.xlsx` (usa el mismo
   generador de `docs/index.html`; ganador por defecto = menor total). Mándale el
-  .xlsx y dile qué dato no estaba en las cotizaciones.
+  .xlsx y dile qué dato no estaba en las cotizaciones. El mismo script arma el
+  **Cuadro de Validación** si el JSON trae `"documento": "validacion"` (forma:
+  `herramientas/validacion_ejemplo.json`).
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura
