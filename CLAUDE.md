@@ -41,6 +41,12 @@ mantenerla neutral.
   .xlsx y dile qué dato no estaba en las cotizaciones. El mismo script arma el
   **Cuadro de Validación** si el JSON trae `"documento": "validacion"` (forma:
   `herramientas/validacion_ejemplo.json`).
+- **CCP de medicamentos** (cuadro comparativo de Farmacia, modelo
+  `plantilla/CCP_MEDICAMENTOS_MODELO.xlsx`): JSON con la forma de
+  `herramientas/ccp_medicamentos_ejemplo.json` y
+  `python herramientas/ccp_medicamentos.py datos.json salida.xlsx`. Los SI del
+  pie quedan en SI para todos (así lo pide el usuario); V.E. = la cotización más
+  baja de cada ítem.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura

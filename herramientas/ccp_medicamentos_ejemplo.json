@@ -1,0 +1,17 @@
+{
+ "tipo_proceso": "CM",
+ "denominacion": "ADQUISICIÓN DE PRODUCTOS FARMACÉUTICOS INCLUIDOS EN EL PNUME",
+ "area_usuaria": "DPTO. FARMACIA - DPTO. FARMACIA",
+ "nota_informativa": "000235-2026/DFAR-DG",
+ "postores": [
+  {"nombre": "ATHOS PHARMA S.A.C.", "ruc": "20612648434", "contacto": "MELISSA ATIAJA", "telefono": "982 802 139", "email": "VENTAS1@ATHOSPHARMA.COM", "plazo": "05 DIAS CALENDARIOS", "fecha_solicitud": "13/10/2026", "veces": 1, "fecha_recepcion": "14/10/2026"},
+  {"nombre": "BLUE PHARMA SAC", "ruc": "20606182881", "contacto": "CHRISTIAN SALAZAR FLORES", "telefono": "934974632", "email": "ventas.bluepharma@yahoo.com", "fecha_solicitud": "13/10/2026", "veces": 1, "fecha_recepcion": "14/10/2026"},
+  {"nombre": "ESTELA VIA SAC", "ruc": "20613081659", "contacto": "Alfonso Zambrano", "telefono": "940 239 235", "email": "ventas@estelavia.pe", "fecha_solicitud": "13/10/2026", "veces": 1, "fecha_recepcion": "14/10/2026"}
+ ],
+ "items": [
+  {"descripcion": "LEVOTIROXINA SODICA 100 μg (0.1 mg) TABLETA", "unidad": "UNIDAD", "cantidad": "200000", "precios": ["0.22", "0.38", "0.29"], "marcas": ["THYROFIX", "GENERICO", "GENERICO"]},
+  {"descripcion": "PRODUCTO DE PRUEBA 2", "unidad": "UNIDAD", "cantidad": "1000", "precios": ["1.50", "1.40", null], "marcas": ["A", "B", ""]},
+  {"descripcion": "PRODUCTO DE PRUEBA 3", "unidad": "UNIDAD", "cantidad": "500", "precios": ["2.10", "2.30", "2.00"], "marcas": ["A", "B", "C"]},
+  {"descripcion": "PRODUCTO DE PRUEBA 4", "unidad": "AMPOLLA", "cantidad": "300", "precios": ["5.00", "4.80", "4.90"], "marcas": ["A", "B", "C"]}
+ ]
+}
