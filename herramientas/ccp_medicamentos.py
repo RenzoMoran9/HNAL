@@ -9,7 +9,8 @@ Forma del JSON: herramientas/ccp_medicamentos_ejemplo.json.
   SI para todos los postores, como en el modelo.
 - Valor estimado de cada ítem = la cotización más baja de ese ítem (puede ser un
   postor distinto por ítem). "ganadores": [índices] en el JSON lo fuerza.
-- Un precio vacío/null = ese postor no cotizó ese ítem.
+- Un precio vacío/null = ese postor no cotizó ese ítem: su casilla queda en blanco.
+- Más de 8 postores: el cuadro se ensancha con bloques iguales al 8.º.
 """
 import json
 import sys
@@ -62,6 +63,44 @@ def copiar_estilo(src, dst):
         dst.alignment = copy(src.alignment)
 
 
+def ampliar_postores(ws, D):
+    """Más de 8 postores: agrega D columnas (bloques PU/PT/MARCA) después del
+    8.º, con el formato de ese bloque, y corre el valor estimado (AC..AE)."""
+    ULT = COL0 + 3 * BLOQUES_MODELO - 1          # AB = 28
+    # el modelo define AF hasta la última columna de Excel: se deja en una sola
+    for dim in list(ws.column_dimensions.values()):
+        if dim.max and dim.min and dim.max > dim.min:
+            dim.max = dim.min
+    merges = list(ws.merged_cells.ranges)
+    for m in merges:
+        ws.unmerge_cells(str(m))
+    anchos = {c: (ws.column_dimensions[L(c)].width, ws.column_dimensions[L(c)].hidden)
+              for c in range(ULT + 1, ULT + 10)}
+    ws.insert_cols(ULT + 1, D)
+    for c, (w, h) in anchos.items():
+        ws.column_dimensions[L(c + D)].width = w
+        ws.column_dimensions[L(c + D)].hidden = h
+    for k in range(D):
+        src = ULT - 2 + (k % 3)                  # Z, AA, AB del 8.º bloque
+        dst = ULT + 1 + k
+        ws.column_dimensions[L(dst)].width = ws.column_dimensions[L(src)].width
+        for r in range(1, ws.max_row + 1):
+            copiar_estilo(ws.cell(r, src), ws.cell(r, dst))
+            v = ws.cell(r, src).value
+            if isinstance(v, str) and not v.startswith('='):
+                ws.cell(r, dst).value = v        # rótulos (RUC:, PRECIO…, SI…)
+    for m in merges:
+        r1, c1, r2, c2 = m.min_row, m.min_col, m.max_row, m.max_col
+        if c1 > ULT:                              # a la derecha: se corre
+            c1, c2 = c1 + D, c2 + D
+        elif c2 > ULT or (c2 == ULT and c1 < ULT - 2):   # atraviesa: se estira
+            c2 += D
+        elif c1 >= ULT - 2:                       # bloque 8.º: se repite
+            for k in range(3, D + 1, 3):
+                ws.merge_cells(start_row=r1, start_column=c1 + k, end_row=r2, end_column=c2 + k)
+        ws.merge_cells(start_row=r1, start_column=c1, end_row=r2, end_column=c2)
+
+
 def generar(d, salida):
     wb = openpyxl.load_workbook(MODELO)
     ws = wb.active
@@ -72,8 +111,11 @@ def generar(d, salida):
     N, nI = len(postores), len(items)
     if N < 1 or nI < 1:
         raise SystemExit('Faltan postores o ítems.')
-    if N > BLOQUES_MODELO:
-        raise SystemExit('El modelo admite hasta %d postores.' % BLOQUES_MODELO)
+    NB = max(BLOQUES_MODELO, N)          # bloques de postor en el cuadro
+    D = 3 * (NB - BLOQUES_MODELO)        # columnas que se agregan antes de AC
+    if D:
+        ampliar_postores(ws, D)
+    cMet, cVU, cVE = 29 + D, 30 + D, 31 + D
     extra = nI - 1
 
     # ---- más ítems: correr el pie (valores, estilos, alturas y combinaciones)
@@ -91,7 +133,7 @@ def generar(d, salida):
         for k in range(1, nI):
             r = FILA_ITEM + k
             ws.row_dimensions[r].height = ws.row_dimensions[FILA_ITEM].height
-            for c in range(1, 32):
+            for c in range(1, cVE + 1):
                 copiar_estilo(ws.cell(FILA_ITEM, c), ws.cell(r, c))
     F = lambda r: r + extra   # fila del pie ya corrida
 
@@ -102,7 +144,7 @@ def generar(d, salida):
     ws['A5'] = 'NOTA INFORMATIVA : ' + d['nota_informativa']
 
     # ---- postores (bloques de 3 columnas); los que sobran se ocultan
-    for i in range(BLOQUES_MODELO):
+    for i in range(NB):
         b = COL0 + 3 * i
         if i < N:
             p = postores[i]
@@ -142,7 +184,7 @@ def generar(d, salida):
         cant = num(it['cantidad'])
         ws.cell(r, 4).value = int(cant) if cant and cant.is_integer() else cant
         mejor, gmin = None, None
-        for i in range(BLOQUES_MODELO):
+        for i in range(NB):
             b = COL0 + 3 * i
             pu = num(it['precios'][i]) if i < N and i < len(it['precios']) else None
             if i < N and pu is not None:
@@ -151,23 +193,22 @@ def generar(d, salida):
                 ws.cell(r, b + 2).value = (it.get('marcas') or [''] * N)[i]
                 if gmin is None or pu < gmin:
                     gmin, mejor = pu, i
-            elif i < N:
-                ws.cell(r, b).value = None
-                ws.cell(r, b + 1).value = None
-                ws.cell(r, b + 2).value = 'NO COTIZÓ'
+            elif i < N:                       # no cotizó este ítem: en blanco
+                for c in (b, b + 1, b + 2):
+                    ws.cell(r, c).value = None
             else:
                 for c in (b, b + 1, b + 2):
                     ws.cell(r, c).value = None
         g = ganadores[k] if ganadores else mejor
         bg = COL0 + 3 * g
-        ws.cell(r, 29).value = ('SE TOMO COMO V.E. LA COTIZACION (%02d) DE LA FUENTE 1: '
-                                'COTIZACIONES ACTUALIZADAS' % (g + 1))
-        ws.cell(r, 30).value = '=%s%d' % (L(bg), r)
-        ws.cell(r, 31).value = '=D%d*AD%d' % (r, r)
+        ws.cell(r, cMet).value = ('SE TOMO COMO V.E. LA COTIZACION (%02d) DE LA FUENTE 1: '
+                                  'COTIZACIONES ACTUALIZADAS' % (g + 1))
+        ws.cell(r, cVU).value = '=%s%d' % (L(bg), r)
+        ws.cell(r, cVE).value = '=D%d*%s%d' % (r, L(cVU), r)
         it['_ganador'] = g
 
     ultima = FILA_ITEM + nI - 1
-    ws.cell(F(15), 31).value = '=SUM(AE%d:AE%d)' % (FILA_ITEM, ultima)
+    ws.cell(F(15), cVE).value = '=SUM(%s%d:%s%d)' % (L(cVE), FILA_ITEM, L(cVE), ultima)
 
     # ---- pie
     nombres = ', '.join(it['descripcion'] for it in items)
@@ -180,6 +221,16 @@ def generar(d, salida):
         + d.get('validacion', nombres))
     if nI > 1:
         ws.row_dimensions[F(26)].height = max(ws.row_dimensions[F(26)].height or 0, 69.75 + 13 * (nI - 1))
+
+    # impresión: todo el cuadro en una hoja apaisada (A3 si pasa de 8 postores)
+    ws.print_area = 'A1:%s%d' % (L(cVE), F(26))
+    ws.page_setup.orientation = 'landscape'
+    ws.page_setup.paperSize = 8 if NB > BLOQUES_MODELO else 9
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 1
+    ws.page_setup.scale = None
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_options.horizontalCentered = True
 
     wb.save(salida)
     for k, it in enumerate(items):
