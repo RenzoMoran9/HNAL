@@ -41,6 +41,11 @@ mantenerla neutral.
   .xlsx y dile qué dato no estaba en las cotizaciones. El mismo script arma el
   **Cuadro de Validación** si el JSON trae `"documento": "validacion"` (forma:
   `herramientas/validacion_ejemplo.json`).
+- **Cuadro de Validación ⇒ siempre con su Memo.** Cuando el usuario pida un
+  cuadro de validación, entrégale también el Memo de Validación (Word) de esos
+  mismos postores con su RUC: `node herramientas/memo_auto.js docs/index.html
+  memo.json salida.docx` (forma: `herramientas/memo_ejemplo.json`). Solo para la
+  validación; el comparativo, la nota, etc. van sueltos.
 - **CCP de medicamentos** (cuadro comparativo de Farmacia, modelo
   `plantilla/CCP_MEDICAMENTOS_MODELO.xlsx`): JSON con la forma de
   `herramientas/ccp_medicamentos_ejemplo.json` y

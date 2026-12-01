@@ -1,0 +1,21 @@
+{
+ "campos": {
+  "m-dest-nombre": "Q.F. SONIA APAESTEGUI INFANZON",
+  "m-dest-cargo": "Jefa del Departamento de Farmacia",
+  "m-asunto": "et",
+  "m-ref": "EXP. DACQDG20260000150",
+  "m-fecha": "2026-11-24",
+  "m-anio": "2026",
+  "m-titulo": "HOJA DESCARTABLE Nº 4 PARA VIDEO LARINGOSCOPIO SOLICITADO POR EL DEPARTAMENTO DE ANESTESIOLOGÍA Y CENTROS QUIRÚRGICOS PARA EL HNAL",
+  "m-expdir": "DACQDG20260000150",
+  "m-explog": "",
+  "m-folios": "",
+  "m-elaborado": "Renzo Moran",
+  "m-iniciales": "RM"
+ },
+ "filas": [
+  {"empresa": "A&F MEDIC S.A.C.", "ruc": "20605936947"},
+  {"empresa": "INVERSIONES MEDICARE LOGISTIC S.A.C.", "ruc": "20613113771"},
+  {"empresa": "Q-MEDICAL S.A.C.", "ruc": "20505719396"}
+ ]
+}
