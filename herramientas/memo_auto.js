@@ -9,7 +9,7 @@ const d = JSON.parse(fs.readFileSync(json,'utf8'));
   const b = await chromium.launch(); const ctx = await b.newContext({acceptDownloads:true}); const p = await ctx.newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   p.on('dialog', dl=>dl.accept());
-  await p.goto('file://'+html); await p.waitForFunction(()=>typeof entrar==='function');
+  await p.goto('file://'+require('path').resolve(html)); await p.waitForFunction(()=>typeof entrar==='function');
   await p.evaluate(()=>entrar('memo')); await p.waitForTimeout(800);
   await p.evaluate(d=>{
     const set=(id,v)=>{ const el=document.getElementById(id); el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
