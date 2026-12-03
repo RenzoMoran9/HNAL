@@ -8,7 +8,8 @@
 // El JSON tiene la misma forma que arma el formulario (ver
 // herramientas/comparativo_ejemplo.json). Extras:
 //   "ganador": número (0 = primer postor) o "menor" (por defecto): el postor
-//              con el menor precio total entre los que cotizaron todos los ítems.
+//              con el menor precio total entre los que cotizaron todos los ítems
+//              y no tienen "cumple_rtm": "NO" (el NO sale de la validación).
 //   "fecha":   si falta, la de hoy.
 const fs = require('fs');
 const path = require('path');
@@ -28,6 +29,7 @@ const num = v => { const n = Number(String(v == null ? '' : v).replace(/[^\d.,-]
 function menorTotal(d) {
   let mejor = -1, min = Infinity;
   (d.postores || []).forEach((p, i) => {
+    if (String(p.cumple_rtm || '').trim().toUpperCase() === 'NO') return;
     let tot = 0, ok = true;
     (d.items || []).forEach(it => {
       const pu = num((it.precios || [])[i]), q = num(it.cantidad) || 0;
@@ -61,6 +63,10 @@ if (!datos.fecha) {
     fs.writeFileSync(salida, Buffer.from(b64, 'base64'));
     const g = datos.postores[datos.ganador] || {};
     console.log('OK ' + salida + ' · ganador: ' + (g.nombre || '—'));
+    if (String(g.cumple_rtm || '').trim().toUpperCase() === 'NO')
+      console.log('OJO: el ganador figura como que NO cumple; en el Excel sale con SI.');
+    const sinDato = datos.postores.filter((p, i) => i !== datos.ganador && !String(p.cumple_rtm || '').trim());
+    if (sinDato.length) console.log('Falta el SI/NO (cumple) de: ' + sinDato.map(p => p.nombre).join(', ') + ' — sácalo del Cuadro de Validación.');
   } finally {
     await browser.close();
   }

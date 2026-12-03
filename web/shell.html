@@ -2400,10 +2400,13 @@ async function generarCuadroComparativo(datos){
       setv(F(30),b,ccFecha(p.fecha_solicitud)); ws.getRow(F(30)).getCell(b).numFmt='dd/mm/yyyy';
       setv(F(31),b,ccNum(datos.veces));
       setv(F(32),b,ccFecha(p.fecha_recepcion)); ws.getRow(F(32)).getCell(b).numFmt='dd/mm/yyyy';
-      setv(F(33),b,(String(p.se_dedica||'').trim())||null);
-      setv(F(34),b,(String(p.verifica||'').trim())||null);
-      setv(F(35),b,(String(p.cumple_rtm||'').trim())||null);
-      setv(F(36),b,(String(p.se_tomo||'').trim())||null);
+      // SI/NO: el NO es porque no cumple (según la validación), no por no ganar.
+      // El ganador siempre va con todo en SI.
+      const sino=v=> i===g ? 'SI' : ((String(v||'').trim())||null);
+      setv(F(33),b,sino(p.se_dedica));
+      setv(F(34),b,sino(p.verifica));
+      setv(F(35),b,sino(p.cumple_rtm));
+      setv(F(36),b,sino(p.se_tomo));
       for(let r=33;r<=36;r++) ws.getRow(F(r)).getCell(b).dataValidation={type:'list',allowBlank:true,formulae:['"SI,NO"']};
       if(esServicio) setv(19,b+2,null);   // servicios: sin encabezado "MARCA" por postor
       // Ensanchar columnas de montos para que no salgan como ### con importes grandes

@@ -39,6 +39,14 @@ mantenerla neutral.
   `node herramientas/comparativo_auto.js datos.json salida.xlsx` (usa el mismo
   generador de `docs/index.html`; ganador por defecto = menor total). Mándale el
   .xlsx y dile qué dato no estaba en las cotizaciones.
+- **SI / NO del comparativo** (filas «cumple con los RTM» y «se tomó en cuenta
+  para el valor referencial»): el NO **no** es por no ganar, es porque el postor
+  **no cumple**. Sale del **Cuadro de Validación** firmado (la columna SI/NO que
+  marca el área usuaria) o de un **memo posterior de Farmacia** que diga que no
+  cumple. Siempre pide el Cuadro de Validación antes de armar el comparativo; si
+  no lo tienes, no inventes el SI/NO: déjalo en blanco y avísale. Cumple → `SI`
+  en ambas; no cumple → `NO` en ambas. El **ganador va con todo en SI** (y nunca
+  puede ser uno que no cumple).
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura

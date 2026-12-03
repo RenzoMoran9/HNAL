@@ -11,11 +11,11 @@
     {"nombre": "LABMEDIC SAFE SAC", "ruc": "20606795867", "contacto": "CARLA SANDOVAL", "telefono": "934147094",
      "email": "COTIZACIONES@IBMEDIC.COM", "garantia": "12 MESES", "plazo_entrega": "10",
      "fecha_solicitud": "10/11/2026", "fecha_recepcion": "12/11/2026",
-     "se_dedica": "SI", "verifica": "SI", "cumple_rtm": "", "se_tomo": ""},
+     "se_dedica": "SI", "verifica": "SI", "cumple_rtm": "SI", "se_tomo": "SI"},
     {"nombre": "INKACEUTICAL SAC", "ruc": "20604339686", "contacto": "ANTONIO CONTRERAS", "telefono": "908803117",
      "email": "INKACEUTIKAL.VENTAS@GMAIL.COM", "garantia": "12 MESES", "plazo_entrega": "7",
      "fecha_solicitud": "10/11/2026", "fecha_recepcion": "13/11/2026",
-     "se_dedica": "SI", "verifica": "SI", "cumple_rtm": "", "se_tomo": ""}
+     "se_dedica": "SI", "verifica": "SI", "cumple_rtm": "SI", "se_tomo": "SI"}
   ],
   "items": [
     {"descripcion": "CLIP DE TITANIO ML X 6", "medida": "UNIDAD", "cantidad": "1200",
