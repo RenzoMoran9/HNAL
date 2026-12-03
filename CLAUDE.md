@@ -41,7 +41,8 @@ mantenerla neutral.
   .xlsx y dile qué dato no estaba en las cotizaciones. Siempre llena
   `cumple_rtm` y `se_tomo` ("se tomó en cuenta para el valor referencial"):
   SI salvo que el postor no cumpla la validación; el script pone `se_tomo`
-  por defecto si viene vacío. `veces` (veces que se reiteró la solicitud) va
+  por defecto si viene vacío. Si en **cualquiera** de las hojas de validación
+  (la de Farmacia o la del área usuaria) el postor tiene un NO, `se_tomo` = NO. `veces` (veces que se reiteró la solicitud) va
   en 0 salvo que el usuario diga que se reiteraron los correos.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
