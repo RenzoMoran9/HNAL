@@ -15,6 +15,11 @@ mantenerla neutral.
 - Si el cambio salió bien, dilo en una o dos líneas. Si algo falló o quedó
   incompleto, eso sí explícamelo.
 - Escríbeme en español.
+- **Sé también mi analista.** Antes de entregar un documento, revisa los datos
+  y avísame de lo que no cuadra: cantidades distintas a la validación, precios
+  muy lejos del histórico (`web/siga.json`), RUC mal escritos, postores que no
+  cumplen, fechas o plazos raros, datos que faltan. No lo corrijas en silencio:
+  dime qué viste y de dónde salió.
 
 ## Cómo trabajar en este repo
 
