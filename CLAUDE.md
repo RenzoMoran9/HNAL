@@ -38,7 +38,10 @@ mantenerla neutral.
   `herramientas/comparativo_ejemplo.json` y corre
   `node herramientas/comparativo_auto.js datos.json salida.xlsx` (usa el mismo
   generador de `docs/index.html`; ganador por defecto = menor total). Mándale el
-  .xlsx y dile qué dato no estaba en las cotizaciones.
+  .xlsx y dile qué dato no estaba en las cotizaciones. Siempre llena
+  `cumple_rtm` y `se_tomo` ("se tomó en cuenta para el valor referencial"):
+  SI salvo que el postor no cumpla la validación; el script pone `se_tomo`
+  por defecto si viene vacío.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura

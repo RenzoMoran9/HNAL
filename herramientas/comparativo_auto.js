@@ -37,6 +37,11 @@ function menorTotal(d) {
   });
   return mejor < 0 ? 0 : mejor;
 }
+// "Se tomó en cuenta para el valor referencial": nunca vacío. Por defecto SI,
+// salvo que el postor no cumpla las especificaciones técnicas (cumple_rtm = NO).
+(datos.postores || []).forEach(p => {
+  if (!String(p.se_tomo || '').trim()) p.se_tomo = /^no$/i.test(String(p.cumple_rtm || '').trim()) ? 'NO' : 'SI';
+});
 if (datos.ganador == null || datos.ganador === 'menor') datos.ganador = menorTotal(datos);
 if (!datos.fecha) {
   const h = new Date();
