@@ -52,6 +52,10 @@ mantenerla neutral.
   no lo tienes, no inventes el SI/NO: déjalo en blanco y avísale. Cumple → `SI`
   en ambas; no cumple → `NO` en ambas. El **ganador va con todo en SI** (y nunca
   puede ser uno que no cumple).
+- **Firma del comparativo de alimentos:** si el usuario dice que es «para Lucho»,
+  sale en Modelo 1 con `"especialista": "LUIS A. MENDOZA ORTIZ"` y
+  `"cargo": "Especialista en Contrataciones Públicas"` (la línea de firma, el
+  nombre y el cargo debajo). Si no lo dice, la firma va sin nombre.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura
