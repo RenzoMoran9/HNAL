@@ -52,6 +52,10 @@ mantenerla neutral.
   no lo tienes, no inventes el SI/NO: déjalo en blanco y avísale. Cumple → `SI`
   en ambas; no cumple → `NO` en ambas. El **ganador va con todo en SI** (y nunca
   puede ser uno que no cumple).
+- **Cantidad del comparativo:** manda la que el área usuaria valida en el
+  Cuadro/Acta de Validación firmado. Si escribió a mano «se valida X kg (por
+  presupuesto)», esa es la cantidad, aunque la columna «Cant», la EETT o las
+  cotizaciones digan otra. Avísale de la diferencia, pero no la cambies.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura
