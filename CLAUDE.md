@@ -44,6 +44,11 @@ mantenerla neutral.
   `node herramientas/comparativo_auto.js datos.json salida.xlsx` (usa el mismo
   generador de `docs/index.html`; ganador por defecto = menor total). Mándale el
   .xlsx y dile qué dato no estaba en las cotizaciones.
+- **Cantidad del comparativo = la de la validación** (Cuadro de Validación /
+  Acta), siempre. Si las cotizaciones, el correo o las EETT traen otra cantidad,
+  igual se usa la de la validación y se le avisa al usuario de la diferencia.
+  Revisar también cada cotización (precio × cantidad = total, documentos
+  pedidos, plazo, garantía) y avisar lo que falte o no cuadre.
 - **SI / NO del comparativo** (filas «cumple con los RTM» y «se tomó en cuenta
   para el valor referencial»): el NO **no** es por no ganar, es porque el postor
   **no cumple**. Sale del **Cuadro de Validación** firmado (la columna SI/NO que
