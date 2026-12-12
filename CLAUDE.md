@@ -47,6 +47,8 @@ mantenerla neutral.
 - **Cantidad del comparativo = la de la validación** (Cuadro de Validación /
   Acta), siempre. Si las cotizaciones, el correo o las EETT traen otra cantidad,
   igual se usa la de la validación y se le avisa al usuario de la diferencia.
+  Si en las *Observaciones* del acta el área dice que solo se considera otra
+  cantidad (p. ej. «solo se considera 3,859 kg por presupuesto»), manda esa.
   Revisar también cada cotización (precio × cantidad = total, documentos
   pedidos, plazo, garantía) y avisar lo que falte o no cuadre.
 - **SI / NO del comparativo** (filas «cumple con los RTM» y «se tomó en cuenta
