@@ -52,6 +52,14 @@ mantenerla neutral.
   no lo tienes, no inventes el SI/NO: déjalo en blanco y avísale. Cumple → `SI`
   en ambas; no cumple → `NO` en ambas. El **ganador va con todo en SI** (y nunca
   puede ser uno que no cumple).
+- **Siempre que aparezcan empresas** (cotizaciones, validación, comparativo,
+  carta), revisa en el OECE si pueden contratar con el Estado:
+  `curl -s https://eap.oece.gob.pe/perfilprov-bus/1.0/ficha/<RUC>` (JSON del
+  Buscador de Proveedores). Mira `esHabilitado`, `esAptoContratar`,
+  `lscIdTipRegVig` (1 = RNP bienes, 2 = servicios), la sección de sanciones y
+  el número de penalidades. Si alguna está sancionada, inhabilitada, sin RNP
+  vigente o no apta, avísalo antes de entregar nada. Si la consulta falla, dilo:
+  no des por hecho que están limpias.
 - Commit y push a la rama `claude/excel-validation-model-ogwy3i`.
 
 ## Estructura
