@@ -4,3 +4,6 @@ __pycache__/
 VALIDACION_*.xlsx
 *.pdf
 .~lock.*
+
+# Documentos generados desde el chat (se entregan, no se versionan)
+salida/
